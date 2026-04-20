@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 
 const cryEmojis = ["😢", "😭", "😭😭", "😭😭😭", "💀"];
 const cryTexts = [
@@ -18,12 +18,15 @@ const yesTexts = [
 ];
 
 export default function RomanticPage() {
+  const [lastAction, setLastAction] = useState(null); // "yes" | "no"
   const [screen, setScreen] = useState("landing");
   const [text1, setText1] = useState("");
   const [text2, setText2] = useState("");
   const [noCount, setNoCount] = useState(0);
   const [yesCount, setYesCount] = useState(0);
-  const [question, setQuestion] = useState("Will you be my better half?");
+  const [question, setQuestion] = useState(
+    "Will you be my better half? PLEASE",
+  );
   const [yesScale, setYesScale] = useState(1);
   const [noScale, setNoScale] = useState(1);
 
@@ -34,14 +37,25 @@ export default function RomanticPage() {
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
   // TYPEWRITER
+
+  const hasRun = useRef(false);
+
   useEffect(() => {
+    if (hasRun.current) return; // 🚫 stop multiple runs
+    hasRun.current = true;
+
     async function run() {
-      await type("Hi 👋", setText1, 80);
-      await sleep(300);
-      await type("Thank you for clicking ❤️", setText2, 40);
-      await sleep(600);
+      await type("Assalam-o-alaikum 👋", setText1, 80);
+      await sleep(500);
+      await type(
+        "Jazak Allah for giving me a chance to express my feelings ❤️",
+        setText2,
+        40,
+      );
+      await sleep(1500);
       setScreen("intro");
     }
+
     run();
   }, []);
 
@@ -93,6 +107,7 @@ export default function RomanticPage() {
   function handleNo() {
     const next = noCount + 1;
     setNoCount(next);
+    setLastAction("no"); // ✅ track action
     setNoScale(1 + next * 0.2);
     setQuestion(cryTexts[Math.min(next - 1, 4)]);
 
@@ -104,6 +119,7 @@ export default function RomanticPage() {
   function handleYes() {
     const next = yesCount + 1;
     setYesCount(next);
+    setLastAction("yes"); // ✅ track action
     setYesScale(1 + next * 0.2);
     setQuestion(yesTexts[Math.min(next - 1, 4)]);
 
@@ -129,14 +145,14 @@ export default function RomanticPage() {
       {/* INTRO */}
       {screen === "intro" && (
         <div className="text-center space-y-6 animate-fadeIn">
-          <p className="text-xl text-gray-300">
+          <p className="text-4xl text-gray-300">
             Actually I just want to ask you one question
           </p>
           <button
             onClick={() => setScreen("question")}
-            className="px-8 py-3 bg-rose-600 rounded-full shadow-lg hover:scale-110 transition-all duration-300"
+            className="px-8 py-3 bg-rose-600 rounded-full shadow-lg hover:scale-110 transition-all duration-300 text-2xl"
           >
-            Please ❤️
+            Please Click and lemme ask
           </button>
         </div>
       )}
@@ -144,7 +160,7 @@ export default function RomanticPage() {
       {/* QUESTION */}
       {screen === "question" && (
         <div className="text-center space-y-6 animate-fadeIn">
-          <h2 className="text-3xl text-rose-400">{question}</h2>
+          <h2 className="text-5xl text-rose-400">{question}</h2>
 
           <div
             style={{ fontSize: `${emojiSize}px` }}
@@ -177,22 +193,25 @@ export default function RomanticPage() {
       {/* DEAD */}
       {screen === "dead" && (
         <div className="text-center space-y-4 animate-fadeIn">
-          <div className="text-7xl">💀</div>
-          <p className="text-gray-400">Okay... as you wish</p>
+          <div className="text-4xl">💀</div>
+          <p className="text-gray-400 text-4xl">
+            Okay... But i will wait my dead if you chnage your ming just
+            reffresh i am here
+          </p>
         </div>
       )}
 
       {/* HEART INTRO */}
       {screen === "heartIntro" && (
         <div className="text-center space-y-6 animate-fadeIn">
-          <p className="text-lg text-gray-300">
-            Now Click on next❤️ to make a connection{" "}
+          <p className=" text-gray-300 text-4xl">
+            Now Click on my heart to make a connection it will SHow next{" "}
           </p>
           <button
             onClick={() => setScreen("heart")}
             className="text-6xl hover:scale-125 transition-all duration-300"
           >
-            ❤️
+            Come jaaaana
           </button>
         </div>
       )}
@@ -204,8 +223,10 @@ export default function RomanticPage() {
           onMouseMove={handleMouseMove}
           className="fixed inset-0 w-full h-full"
         >
-          <p className="absolute top-6 left-1/2 -translate-x-1/2 text-gray-400">
-            {heartActive ? `Catch me in ${timer}s` : "Now you can click ❤️"}
+          <p className="absolute top-6 left-1/2 -translate-x-1/2 text-gray-400 text-5xl">
+            {heartActive
+              ? `Catch me jaaana ${timer}s`
+              : "acha acha karlen click ❤️"}
           </p>
 
           <div
@@ -225,8 +246,9 @@ export default function RomanticPage() {
       {/* FINAL */}
       {screen === "final" && (
         <div className="text-center space-y-4 animate-fadeIn">
-          <div className="text-7xl animate-pulse">❤️</div>
-          <h2 className="text-3xl text-rose-400">I love you ❤️</h2>
+          <h2 className="text-6xl text-rose-400">
+            Soo soory for past two days <br /> ho saky to maaf kar dyna
+          </h2>
         </div>
       )}
     </div>
